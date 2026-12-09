@@ -21,20 +21,24 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Scarica il repository
-        uses: actions/checkout@v4
+      - name: Prepara i file del sito
+        run: |
+          mkdir -p dist
+          for file in index.html app.js style.css; do
+            curl --fail --location --silent --show-error "https://raw.githubusercontent.com/salko97/Assegnazione-turni/main/$file" --output "dist/$file"
+          done
       - name: Prepara la configurazione Supabase
         env:
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          node -e "const fs=require('fs'); fs.writeFileSync('config.js', 'window.APP_CONFIG = '+JSON.stringify({supabaseUrl:process.env.SUPABASE_URL||'',supabaseAnonKey:process.env.SUPABASE_PUBLISHABLE_KEY||''})+';\\n')"
+          node -e "const fs=require('fs'); fs.writeFileSync('dist/config.js', 'window.APP_CONFIG = '+JSON.stringify({supabaseUrl:process.env.SUPABASE_URL||'',supabaseAnonKey:process.env.SUPABASE_PUBLISHABLE_KEY||''})+';\\n')"
       - name: Configura Pages
         uses: actions/configure-pages@v5
       - name: Carica il sito
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: dist
       - name: Pubblica il sito
         id: deployment
         uses: actions/deploy-pages@v4
