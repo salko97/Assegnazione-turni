@@ -1,21 +1,31 @@
 # Prenota uno slot
 
-Calendario web per prenotare gli slot dal lunedì al venerdì: 08:00–10:00, 10:00–13:00 e 13:00–16:30. Il sito viene pubblicato con GitHub Pages; Supabase conserva le prenotazioni condivise.
+Calendario web per prenotare gli slot dal lunedì al venerdì: 08:00–10:00, 10:00–13:00 e 13:00–16:30. Ogni collaboratore crea un account con nome e PIN e può prenotare più fasce. Le prenotazioni sono condivise tra browser tramite Supabase.
 
-## Configurazione Supabase (una tantum)
+## Configurazione Supabase
 
-1. Crea un progetto su [supabase.com](https://supabase.com/).
-2. Nel progetto apri **SQL Editor**, incolla il contenuto di `supabase-setup.sql` ed eseguilo.
-3. In **Authentication → Sign In / Providers**, abilita **Anonymous Sign-Ins**.
-4. Copia l'URL del progetto e la **publishable key** (o la vecchia anon key) da **Project Settings → API Keys**. Non usare mai la `service_role` key.
+La tabella e le policy sono definite in `supabase-setup.sql`.
+
+In **Authentication → Sign In / Providers**:
+
+- lascia abilitata la registrazione di nuovi account;
+- abilita il provider **Email**;
+- disattiva **Confirm email**, perché l'app usa il nome come credenziale senza chiedere indirizzi email reali;
+- puoi disattivare **Anonymous Sign-Ins**: la nuova versione non li usa.
+
+L'app crea dietro le quinte un identificativo email tecnico derivato dal nome, che serve a Supabase Auth. Il collaboratore accede solo con nome e PIN a 8 cifre. Il PIN non può essere recuperato via email; se viene dimenticato, l'amministratore dovrà aiutare a reimpostare l'accesso. Ogni nome normalizzato deve essere univoco.
 
 ## Pubblicazione su GitHub Pages
 
-1. Nel repository apri **Settings → Secrets and variables → Actions → Variables**.
-2. Aggiungi le variabili `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` con i valori del progetto Supabase.
-3. In **Settings → Pages**, seleziona **GitHub Actions** come sorgente.
-4. Fai push sulla branch `main`. Il workflow pubblica il sito e lo aggiorna a ogni successivo push. L'indirizzo appare in **Settings → Pages**.
+Il workflow in `.github/workflows/pages.yml` pubblica il sito su ogni push alla branch `main`.
 
-Il codice del sito è pubblico. URL e publishable key sono visibili anche agli utenti del browser: le policy Row Level Security in `supabase-setup.sql` sono quindi necessarie. Consentono a chiunque di vedere le prenotazioni, ma limitano la cancellazione al browser anonimo che ha creato la prenotazione. Il browser mantiene la propria identità anonima; cancellando i dati del browser o cambiando dispositivo, non sarà possibile annullare da quel dispositivo le prenotazioni precedenti.
+In **Settings → Secrets and variables → Actions → Variables** devono esserci:
 
-Per provare in locale, crea `config.js` copiando `config.js.example` e inserisci URL e publishable key; `config.js` è ignorato da Git. Apri la cartella con un server statico locale.
+- `SUPABASE_URL`: URL base del progetto, senza `/rest/v1`;
+- `SUPABASE_PUBLISHABLE_KEY`: publishable key Supabase. Non usare mai una secret o service-role key.
+
+In **Settings → Pages**, la sorgente deve essere **GitHub Actions**. L'indirizzo del sito è mostrato nella stessa pagina.
+
+Il codice e la chiave publishable sono pubblici. Le policy Row Level Security in `supabase-setup.sql` permettono di vedere le prenotazioni e consentono a ogni account di creare o annullare solo le proprie.
+
+Le vecchie prenotazioni anonime create prima dell'introduzione degli account restano associate al browser originale; da lì possono ancora essere annullate. Le nuove prenotazioni sono legate all'account e restano accessibili dopo l'accesso da altri browser.
