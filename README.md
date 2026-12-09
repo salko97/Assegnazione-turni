@@ -1,10 +1,10 @@
 # Prenota uno slot
 
-Calendario web per prenotare gli slot dal lunedì al venerdì: 08:00–10:00, 10:00–13:00 e 13:00–16:30. Ogni collaboratore crea un account con nome e PIN e può prenotare più fasce. Le prenotazioni sono condivise tra browser tramite Supabase.
+Calendario web per prenotare gli slot dal lunedì al venerdì: 08:00–10:00, 10:00–13:00 e 13:00–16:30. Ogni slot può contenere al massimo due collaboratori. Ogni collaboratore crea un account con nome e PIN e può prenotare più fasce. Le prenotazioni sono condivise tra browser tramite Supabase.
 
 ## Configurazione Supabase
 
-La tabella e le policy sono definite in `supabase-setup.sql`.
+La tabella e le policy sono definite in `supabase-setup.sql`. Per aggiornare il progetto Supabase già esistente al limite di due persone per slot, esegui una volta `supabase-two-person-slots.sql` nel **SQL Editor**.
 
 In **Authentication → Sign In / Providers**:
 
